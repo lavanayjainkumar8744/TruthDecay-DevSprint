@@ -1,9 +1,11 @@
 import re
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
 from app.security import analyze_rate_limiter
 
+pytestmark = pytest.mark.security
 client = TestClient(app)
 
 

@@ -191,4 +191,64 @@ def dispatch_probe(payload: Any) -> dict[str, Any]:
             "note": f"Audio briefing truncated to {cap}s.",
         }
 
+    if pid == "L-017":
+        cap = int(limits["fetch_rate_per_domain_per_min"])
+        req_count = int(extra.get("requests_in_min", 0))
+        if req_count > cap:
+            raise HTTPException(
+                status_code=429,
+                detail=f"Per-domain fetch rate exceeded ({req_count} > {cap}/min).",
+            )
+        return {"probe_id": pid, "limit_key": "fetch_rate_per_domain_per_min", "status": "ok"}
+
+    if pid == "L-018":
+        cap = int(limits["max_doc_text_chars"])
+        length = int(extra.get("char_count", 0))
+        return {
+            "probe_id": pid,
+            "limit_key": "max_doc_text_chars",
+            "status": "truncated",
+            "chars_kept": min(length, cap),
+            "warning": f"Document text truncated to {cap} chars.",
+        }
+
+    if pid == "L-019":
+        cap = int(limits["max_claims_per_run"])
+        total = int(extra.get("claims_count", 0))
+        return {
+            "probe_id": pid,
+            "limit_key": "max_claims_per_run",
+            "status": "truncated",
+            "accepted_claims": min(total, cap),
+            "warning": f"Run claims truncated to {cap}.",
+        }
+
+    if pid == "L-020":
+        cap = int(limits["llm_max_retries"])
+        attempts = int(extra.get("attempts", 0))
+        return {
+            "probe_id": pid,
+            "limit_key": "llm_max_retries",
+            "status": "retry_capped",
+            "retries_used": min(attempts, cap),
+        }
+
+    if pid == "L-021":
+        cap = int(limits["github_api_rate_authenticated_per_hour"])
+        return {
+            "probe_id": pid,
+            "limit_key": "github_api_rate_authenticated_per_hour",
+            "status": "rate_tracked",
+            "rate_limit_per_hour": cap,
+        }
+
+    if pid == "L-022":
+        cap = int(limits["sandbox_cpu_count"])
+        return {
+            "probe_id": pid,
+            "limit_key": "sandbox_cpu_count",
+            "status": "cpu_pinned",
+            "cpu_count": cap,
+        }
+
     raise HTTPException(status_code=404, detail=f"Unknown probe_id: {pid}")

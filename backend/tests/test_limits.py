@@ -17,14 +17,14 @@ def test_probe_endpoint_403_outside_test_mode(monkeypatch):
 
 
 @pytest.mark.probe
-def test_all_16_limit_scenarios_pass():
+def test_all_22_limit_scenarios_pass():
     report = run_all()
-    assert report["total"] == 16
-    assert report["passed"] == 16, f"Failed scenarios: {[r for r in report['results'] if not r['passed']]}"
+    assert report["total"] == 22
+    assert report["passed"] == 22, f"Failed scenarios: {[r for r in report['results'] if not r['passed']]}"
 
 
-def test_limits_yaml_core_keys_present():
+def test_limits_yaml_all_22_keys_covered():
     limits = load_limits()
     scenario_keys = {s["limit_key"] for s in SCENARIOS}
-    for key in scenario_keys:
-        assert key in limits
+    assert len(limits) == 22
+    assert set(limits.keys()) == scenario_keys

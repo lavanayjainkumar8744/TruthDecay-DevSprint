@@ -101,3 +101,57 @@ def test_tc241_independent_official_docs_not_flagged_as_echo():
     assert risk == EchoRiskLevel.LOW
     assert score >= 75
     assert all(n.node_type == NodeType.PRIMARY_ANCHOR for n in graph.nodes)
+
+
+def test_v2_single_blog_unique_error_not_flagged_as_echo():
+    sources = [
+        SourceInput(
+            id="solo_blog",
+            title="Solo Dev Blog",
+            excerpt="Library X v2.4 supports --unique-solo-flag for fast startup.",
+            domain_type="blog",
+            cites=[],
+        )
+    ]
+    _, _, _, metrics, graph = build_provenance_analysis(
+        raw_claims=[{"text": "Library X supports --unique-solo-flag", "claim_type": "technical_cli", "target_symbol": "--unique-solo-flag"}],
+        sources=sources,
+        sandbox_results=[],
+    )
+    assert metrics.echo_cluster_count == 0
+    assert all(n.node_type != NodeType.AI_ECHO_CLUSTER for n in graph.nodes)
+
+
+def test_v2_mixed_cluster_excludes_official_doc_from_echo_set():
+    sources = [
+        SourceInput(
+            id="blog_1",
+            title="Blog 1",
+            excerpt="Library X v2.4 supports --fast-mode on startup for double throughput.",
+            domain_type="blog",
+            cites=["blog_2"],
+        ),
+        SourceInput(
+            id="blog_2",
+            title="Blog 2",
+            excerpt="Use --fast-mode in Library X v2.4 on startup for double throughput.",
+            domain_type="blog",
+            cites=["blog_1"],
+        ),
+        SourceInput(
+            id="official_1",
+            title="Library X v2.4 Official Docs",
+            excerpt="Library X v2.4 supports --host and --port on startup.",
+            domain_type="official_docs",
+            cites=[],
+        ),
+    ]
+    _, _, _, metrics, graph = build_provenance_analysis(
+        raw_claims=[{"text": "Library X supports --fast-mode", "claim_type": "technical_cli", "target_symbol": "--fast-mode"}],
+        sources=sources,
+        sandbox_results=[],
+    )
+    assert metrics.echo_cluster_count >= 1
+    official_node = next(n for n in graph.nodes if n.id == "official_1")
+    assert official_node.node_type == NodeType.PRIMARY_ANCHOR
+    assert official_node.cluster_id is None

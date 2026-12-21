@@ -11,28 +11,41 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r backend/requirements.txt
-      - run: pytest backend/tests -v
-
-  probe:
-    runs-on: ubuntu-latest
-    needs: backend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install -r backend/requirements.txt
-      - name: Run Demo Probe (16 limit scenarios)
+      - name: Run full pytest suite
+        run: pytest backend/tests -v
+      - name: Run Demo Probe (22/22 limits)
         env:
           TEST_MODE: "true"
           DEMO_OFFLINE: "true"
         run: |
           cd backend
           python -m tests.demo_probe.runner
+      - name: Verify 3x offline determinism (SHA-256)
+        env:
+          TEST_MODE: "true"
+          DEMO_OFFLINE: "true"
+        run: |
+          cd backend
+          python scripts/verify_determinism.py
       - uses: actions/upload-artifact@v4
         with:
-          name: probe-report
+          name: probe-reports-and-hashes
           path: backend/reports/
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r backend/requirements.txt
+      - name: Run security gate tests
+        run: pytest backend/tests/test_security.py -m security -v
+      - name: Assert TEST_MODE disabled in prod & /probe/run returns 403
+        run: |
+          cd backend
+          python scripts/assert_test_mode_false.py
 
   frontend:
     runs-on: ubuntu-latest
@@ -41,4 +54,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: cd frontend && npm ci && npm run build
+      - run: cd frontend && npm ci && npm run typecheck && npm run build
+
+  gate:
+    needs: [backend, security, frontend]
+    runs-on: ubuntu-latest
+    if: success()
+    steps:
+      - run: echo "All v2.0 release gates passed."
