@@ -1,0 +1,9 @@
+[project]
+name = "truthdecay-backend"
+version = "0.1.0"
+description = "TruthDecay — Epistemic Echo-Chamber & Circular AI-Hallucination Detector API"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

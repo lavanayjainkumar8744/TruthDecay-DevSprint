@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+:root {
+  --bg-page: #F3F7FA;
+  --surface: #FFFFFF;
+  --text-main: #1F2933;
+  --text-heading: #17324D;
+  --action: #236A9B;
+  --accent: #147D75;
+  --border-subtle: #D7E1E8;
+  --warning: #B96B24;
+  --error: #A43D3D;
+}
+
+body {
+  background-color: #F3F7FA;
+  color: #1F2933;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-source-serif {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+code, pre, .font-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+/* Keyboard focus visibility */
+:focus-visible {
+  outline: 2px solid #236A9B;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* React Flow light research workspace overrides */
+.react-flow__controls button {
+  background-color: #FFFFFF !important;
+  border-color: #D7E1E8 !important;
+  color: #17324D !important;
+}
+.react-flow__controls button:hover {
+  background-color: #F3F7FA !important;
+}
+.react-flow__attribution {
+  display: none !important;
+}
