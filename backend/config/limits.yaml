@@ -1,0 +1,25 @@
+# TRUTHDECAY web limits registry
+# Any limit listed here MUST have a corresponding test in tests/test_limits.py
+limits:
+  max_sources_per_run: 25
+  max_urls_per_domain: 5
+  request_timeout_seconds: 20
+  fetch_rate_per_domain_per_min: 10
+  max_pdf_size_mb: 5
+  max_doc_text_chars: 50000
+  max_claims_per_document: 50
+  max_claims_per_run: 200
+  max_concurrent_runs_per_user: 3
+  llm_requests_per_minute: 30
+  llm_max_retries: 2
+  github_api_rate_authenticated_per_hour: 5000
+  github_api_rate_unauthenticated_per_hour: 60
+  elevenlabs_chars_per_month: 10000
+  sandbox_timeout_seconds: 30
+  sandbox_memory_mb: 512
+  sandbox_cpu_count: 1
+  sandbox_network: false
+  max_graph_nodes: 2000
+  max_embeddings_indexed: 10000
+  max_report_size_mb: 10
+  max_audio_seconds: 120

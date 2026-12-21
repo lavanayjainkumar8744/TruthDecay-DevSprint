@@ -7,3 +7,9 @@ requires-python = ">=3.11"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = [
+    "unit: fast unit tests, no network",
+    "integration: needs mocked HTTP",
+    "probe: hits /probe/run endpoint",
+    "slow: >5 seconds",
+]

@@ -22,6 +22,7 @@ from .models import (
 )
 
 _TOKEN_RE = re.compile(r"[a-z0-9_\-]+")
+_FLAG_SIGNAL_RE = re.compile(r"--[a-zA-Z0-9][a-zA-Z0-9\-_]{2,48}")
 _PRIMARY_TYPES = {"primary_spec", "official_docs", "git_commit"}
 _STOP_WORDS = {
     "the", "and", "for", "with", "that", "this", "from", "into", "using",
@@ -49,14 +50,17 @@ def compute_fingerprint(text: str) -> str:
 
 
 def compute_similarity(text_a: str, text_b: str) -> float:
-    """Blended token Jaccard + bigram overlap similarity in [0.0, 1.0]."""
+    """Blended token Jaccard + bigram overlap similarity in [0.0, 1.0], boosted by shared CLI flags."""
     tok_a, tok_b = _tokenize(text_a), _tokenize(text_b)
     sh_a, sh_b = _shingles(text_a), _shingles(text_b)
     if not tok_a or not tok_b:
         return 0.0
     tok_sim = len(tok_a & tok_b) / len(tok_a | tok_b)
     sh_sim = (len(sh_a & sh_b) / len(sh_a | sh_b)) if (sh_a and sh_b) else 0.0
-    return round(min(1.0, 0.75 * tok_sim + 0.25 * sh_sim), 3)
+    flags_a = set(_FLAG_SIGNAL_RE.findall(text_a.lower()))
+    flags_b = set(_FLAG_SIGNAL_RE.findall(text_b.lower()))
+    shared_flag_boost = 0.30 if (flags_a & flags_b) else 0.0
+    return round(min(1.0, 0.75 * tok_sim + 0.25 * sh_sim + shared_flag_boost), 3)
 
 
 def build_provenance_analysis(
@@ -110,7 +114,7 @@ def build_provenance_analysis(
         if src_a.fetch_status in ("blocked_ssrf", "timeout", "http_error") or src_b.fetch_status in ("blocked_ssrf", "timeout", "http_error"):
             continue
         sim = compute_similarity(src_a.excerpt, src_b.excerpt)
-        if sim >= 0.52:
+        if sim >= 0.38:
             paraphrase_sims.append(sim)
             if not dg.has_edge(sid_a, sid_b) and not dg.has_edge(sid_b, sid_a):
                 edge_counter += 1
@@ -140,7 +144,12 @@ def build_provenance_analysis(
     # Undirected connected components of high-similarity / cyclic non-primary nodes
     echo_graph = nx.Graph()
     for e in edges_raw:
-        if e["relation"] == EdgeRelation.PARAPHRASES or (e["source"], e["target"]) in cycle_edge_pairs:
+        is_echo_edge = (
+            e["relation"] == EdgeRelation.PARAPHRASES
+            or (e["source"], e["target"]) in cycle_edge_pairs
+            or (e["relation"] == EdgeRelation.CITES and e["similarity"] >= 0.35)
+        )
+        if is_echo_edge:
             s_type = dg.nodes[e["source"]]["source"].domain_type
             t_type = dg.nodes[e["target"]]["source"].domain_type
             if s_type not in _PRIMARY_TYPES and t_type not in _PRIMARY_TYPES:

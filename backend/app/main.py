@@ -15,6 +15,7 @@ from .models import (
     ScenariosResponse,
     SourceStatusItem,
 )
+from .probe import router as probe_router
 from .provenance import build_provenance_analysis
 from .sandbox import verify_claims_in_sandbox
 from .scenarios import DEMO_SCENARIOS
@@ -43,6 +44,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type"],
 )
+app.include_router(probe_router)
 
 
 @app.get("/api/health", response_model=HealthResponse, tags=["System"])
