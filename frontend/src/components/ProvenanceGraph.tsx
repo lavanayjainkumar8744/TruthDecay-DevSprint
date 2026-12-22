@@ -292,7 +292,7 @@ export function ProvenanceGraph({
       </div>
 
       {viewMode === "graph" ? (
-        <div className="flex-1 min-h-[420px] rounded border border-[#D7E1E8] bg-[#F3F7FA]">
+        <div className="h-[460px] w-full rounded border border-[#D7E1E8] bg-[#F3F7FA]">
           <ReactFlow
             key={resetKey}
             nodes={flowNodes}
