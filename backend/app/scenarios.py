@@ -80,19 +80,19 @@ DEMO_SCENARIOS: list[DemoScenario] = [
     DemoScenario(
         id="verified-primary-rfc",
         title="Verified Primary RFC Ground-Truth",
-        subtitle="Independent RFC 9110 + Python docs + live Micro-Sandbox execution proof",
+        subtitle="Independent RFC 6585 + Python docs + live Micro-Sandbox execution proof",
         category="Primary Ground-Truth",
         input_type=InputType.TEXT,
         content=(
-            "RFC 9110 specifies HTTP 429 Too Many Requests for rate limiting, and Python's "
+            "RFC 6585 specifies HTTP 429 Too Many Requests for rate limiting, and Python's "
             "standard library confirms HTTPStatus.TOO_MANY_REQUESTS == 429."
         ),
         sources=[
             SourceInput(
-                id="rfc_9110",
-                url="https://www.rfc-editor.org/rfc/rfc9110",
-                title="IETF RFC 9110: HTTP Semantics",
-                excerpt="RFC 9110 defines HTTP Semantics including status codes and rate-limiting semantics for 429 responses.",
+                id="rfc_6585",
+                url="https://www.rfc-editor.org/rfc/rfc6585",
+                title="IETF RFC 6585: Additional HTTP Status Codes",
+                excerpt='The 429 status code indicates that the user has sent too many requests in a given amount of time ("rate limiting").',
                 domain_type="primary_spec",
                 cites=[],
             ),
@@ -102,7 +102,7 @@ DEMO_SCENARIOS: list[DemoScenario] = [
                 title="Python 3 Official Docs: http.HTTPStatus",
                 excerpt="The http.HTTPStatus enum defines standard HTTP status codes such as TOO_MANY_REQUESTS (429).",
                 domain_type="official_docs",
-                cites=["rfc_9110"],
+                cites=["rfc_6585"],
             ),
         ],
     ),
