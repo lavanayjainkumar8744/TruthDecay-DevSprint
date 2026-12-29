@@ -15,8 +15,13 @@ frontend/out/
 frontend/dist/
 frontend/tsconfig.tsbuildinfo
 
-# Internal planning PDFs
+# Internal planning PDFs & local video/audio recordings
 *.pdf
+*.webm
+*.mp4
+AGENTS.md
+video_output/
+video_output_v2/
 
 # Environment & Secrets
 .env
